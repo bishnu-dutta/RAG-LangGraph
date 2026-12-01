@@ -10,6 +10,12 @@ load_dotenv()
 
 embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
 
+"""
+It assesses 4 documents because grade_documents simply loops over whatever list is in state["documents"], 
+and our retriever is using LangChain's default limit of 4.
+.as_retriever(search_kwargs={"k": 6}) ---> To change the default value of k
+"""
+
 retriever = Chroma(
     collection_name="rag-chroma",
     persist_directory="./.chroma_db",

@@ -6,4 +6,4 @@ load_dotenv()
 
 if __name__ == "__main__":
     print("Hello from rag-langgraph!")
-    print(app.invoke(input={"question": "What is RAG?"}))
+    print(app.invoke(input={"question": "What is self reflection"}))
