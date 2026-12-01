@@ -12,7 +12,7 @@ web_search_tool = TavilySearch(max_results=3)
 
 
 def web_search(state: GraphState) -> dict[str, Any]:
-    print("-----WEB SEARCH-----")
+    print("---WEB SEARCH---")
     question = state["question"]
     # "documents" is not populated yet if the router sent us straight to web search
     documents = state.get("documents", None)

@@ -16,7 +16,7 @@ def grade_documents(state: GraphState) -> dict[str, Any]:
         state(dict): Filtered out irrelevant douments and updated web_search state
     """
 
-    print("-----CHECK DOCUMENT RELEVANCE TO QUESTION-----")
+    print("---CHECK DOCUMENT RELEVANCE TO QUESTION---")
     question = state["question"]
     documents = state["documents"]
 

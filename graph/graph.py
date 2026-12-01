@@ -3,6 +3,7 @@ from langgraph.graph import END, StateGraph
 
 from graph.chains.answer_grader import answer_grader
 from graph.chains.hallucination_grader import hallucination_grader
+from graph.chains.router import RouteQuery, question_router
 from graph.consts import GENERATE, GRADE_DOCUMENTS, RETRIEVE, WEBSEARCH
 from graph.nodes import generate, grade_documents, retrieve, web_search
 from graph.state import GraphState
@@ -10,21 +11,33 @@ from graph.state import GraphState
 load_dotenv()
 
 
+def route_question(state: GraphState) -> str:
+    print("---ROUTER QUESTION---")
+    question = state["question"]
+    source: RouteQuery = question_router.invoke({"question": question})
+    if source.datasource == WEBSEARCH:
+        print("---ROUTE QUESTION TO WEB SEARCH---")
+        return WEBSEARCH
+    elif source.datasource == "vectorstore":
+        print("---ROUTE QUESTION TO RETRIEVE---")
+        return RETRIEVE
+
+
 def decide_to_generate(state):
-    print("-----ASSESS GRADED DOCUMENTS-----")
+    print("---ASSESS GRADED DOCUMENTS---")
 
     if state["web_search"]:
         print(
-            "-----DECISION: NOT ALL DOCUMENTS ARE NOT RELEVANT TO QUESTION, INCLUDE WEB SEARCH-----"
+            "---DECISION: NOT ALL DOCUMENTS ARE NOT RELEVANT TO QUESTION, INCLUDE WEB SEARCH---"
         )
         return WEBSEARCH
     else:
-        print("-----DECISION: GENERATE-----")
+        print("---DECISION: GENERATE---")
         return GENERATE
 
 
 def grade_generation_grounded_in_documentation_and_question(state: GraphState) -> str:
-    print("-----CHECK HALLUCINATIONS-----")
+    print("---CHECK HALLUCINATIONS---")
     question = state["question"]
     documents = state["documents"]
     generation = state["generation"]
@@ -35,7 +48,7 @@ def grade_generation_grounded_in_documentation_and_question(state: GraphState) -
 
     if hallucination_grade := score.binary_score:  # noqa: F841
         print("---DECISION: GENERATION IS GROUNDED IN DOCUMENTS---")
-        print("--GRADE GENERATION vs QUESION---")
+        print("---GRADE GENERATION vs QUESION---")
         score = answer_grader.invoke({"question": question, "generation": generation})
         if answer_grade := score.binary_score:  # noqa: F841
             print("---DECISION: GENERATION ADDRESSES QUESTION---")
@@ -53,8 +66,10 @@ workflow.add_node(GRADE_DOCUMENTS, grade_documents)
 workflow.add_node(GENERATE, generate)
 workflow.add_node(WEBSEARCH, web_search)
 
-# The entry point of the graph
-workflow.set_entry_point(RETRIEVE)
+# Conditional entry point of the graph
+workflow.set_conditional_entry_point(
+    route_question, {WEBSEARCH: WEBSEARCH, RETRIEVE: RETRIEVE}
+)
 
 # adding edge and conditional edges
 workflow.add_edge(RETRIEVE, GRADE_DOCUMENTS)

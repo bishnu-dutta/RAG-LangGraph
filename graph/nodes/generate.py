@@ -9,7 +9,7 @@ load_dotenv()
 
 
 def generate(state: GraphState) -> dict[str, Any]:
-    print("-----GENERATE-----")
+    print("---GENERATE---")
     question = state["question"]
     documents = state["documents"]
 
