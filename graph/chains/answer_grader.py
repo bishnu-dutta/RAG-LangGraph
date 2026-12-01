@@ -19,7 +19,7 @@ llm = ChatGoogleGenerativeAI(
 
 
 class GradeAnswer(BaseModel):
-    biary_score: bool = Field(
+    binary_score: bool = Field(
         description="Answer addresses the question, 'yes' or 'no'"
     )
 
