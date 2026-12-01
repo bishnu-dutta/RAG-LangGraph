@@ -33,11 +33,11 @@ def grade_generation_grounded_in_documentation_and_question(state: GraphState) -
         {"documents": documents, "generation": generation}
     )
 
-    if hallucination_grade := score.binary_score:
+    if hallucination_grade := score.binary_score:  # noqa: F841
         print("---DECISION: GENERATION IS GROUNDED IN DOCUMENTS---")
         print("--GRADE GENERATION vs QUESION---")
         score = answer_grader.invoke({"question": question, "generation": generation})
-        if answer_grader := score.binary_score:
+        if answer_grade := score.binary_score:  # noqa: F841
             print("---DECISION: GENERATION ADDRESSES QUESTION---")
             return "useful"
         else:
