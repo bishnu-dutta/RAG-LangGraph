@@ -5,7 +5,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 
 load_dotenv()
 
-llm = ChatGoogleGenerativeAI(model="gemini-4-hydrogen")
+llm = ChatGoogleGenerativeAI(model="gemini-3.8-flash")
 
 prompt = ChatPromptTemplate.from_messages(
     [

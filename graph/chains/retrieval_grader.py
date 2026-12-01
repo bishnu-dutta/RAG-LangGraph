@@ -5,7 +5,8 @@ from pydantic import BaseModel, Field
 
 load_dotenv()
 
-llm = ChatGoogleGenerativeAI(model="gemini-4-hydrogen")
+primary_llm = ChatGoogleGenerativeAI(model="gemini-3.8-flash", max_retries=4)
+fallback_llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", max_retries=4)
 
 
 class GradeDocuments(BaseModel):
@@ -16,7 +17,9 @@ class GradeDocuments(BaseModel):
     )
 
 
-structured_llm_grader = llm.with_structured_output(GradeDocuments)
+structured_llm_grader = primary_llm.with_structured_output(
+    GradeDocuments
+).with_fallbacks([fallback_llm.with_structured_output(GradeDocuments)])
 
 system = """
     You are a grader assessing relevance of a retrieved document to a user question. \n 
